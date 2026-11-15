@@ -14,8 +14,9 @@ for invoking OpenZFS ioctls on FreeBSD.
 -export([open/0, ioctl/3]).
 
 open() ->
+	PrivDir = code:priv_dir(zfs),
 	SharedLib = zfs_drv,
-	case erl_ddll:load("priv", SharedLib) of
+	case erl_ddll:load(PrivDir, SharedLib) of
 		ok -> ok;
 		{error, already_loaded} -> ok;
 		_ -> exit({error, could_not_load_driver})
