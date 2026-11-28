@@ -1932,7 +1932,7 @@ fn bin_inject_record(bin: BitArray) -> Result(InjectRecord, Nil) {
       failfast:native-unsigned-size(32),
       func_raw:bytes-size(maxnamelen),
       iotype_index:native-unsigned-size(32),
-      duration:native-size(32),
+      duration:native-signed-size(32),
       timer:native-unsigned-size(64),
       nlanes:native-unsigned-size(64),
       cmd_index:native-unsigned-size(32),
