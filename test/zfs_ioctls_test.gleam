@@ -426,8 +426,21 @@ pub fn pool_set_props_test() {
 pub fn pool_get_props_test() {
   let vdevs = common_setup()
   let hdl = ioctls.open_handle()
-  let assert Ok(_props) = ioctls.pool_get_props(hdl, test_pool_name)
+  let assert Ok(_props) = ioctls.pool_get_props(hdl, test_pool_name, None)
   assert ioctls.close_handle(hdl)
+  common_cleanup(vdevs)
+}
+
+// pool_get_props, with property names
+pub fn pool_get_props_names_test() {
+  let vdevs = common_setup()
+  let hdl = ioctls.open_handle()
+  let assert Ok(props) = ioctls.pool_get_props(hdl, test_pool_name, None)
+  let assert None = nvl.lookup(props, "dedupcached")
+  let assert Ok(props) =
+    ioctls.pool_get_props(hdl, test_pool_name, Some(["dedupcached"]))
+  assert ioctls.close_handle(hdl)
+  let assert Some(nvl.Nvlist(_, _)) = nvl.lookup(props, "dedupcached")
   common_cleanup(vdevs)
 }
 

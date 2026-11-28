@@ -10,6 +10,7 @@ import gleam/pair
 import gleam/result
 import gleam/string
 
+import iv
 import nvpair/list.{type NvList} as nvl
 import nvpair/stream as nvs
 
@@ -2295,7 +2296,11 @@ pub fn pool_set_props(
   )
 }
 
-pub fn pool_get_props(hdl: Handle, name: String) -> Result(NvList, Error) {
+pub fn pool_get_props(
+  hdl: Handle,
+  name: String,
+  props: Option(List(String)),
+) -> Result(NvList, Error) {
   use name_field <- result.try(zfs_cmd_string_field(ZcName, name))
   ioctl_nvlist(
     hdl,
@@ -2306,7 +2311,11 @@ pub fn pool_get_props(hdl: Handle, name: String) -> Result(NvList, Error) {
         FieldValue(ZcNvlistDstSize, int_uint64(256 * 1024)),
       ]),
       history: None,
-      src: None,
+      src: nvlist_opt([
+        option.map(props, fn(names) {
+          nvl.StringArray("get_props_names", iv.from_list(names))
+        }),
+      ]),
       conf: None,
     ),
   )
