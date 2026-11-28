@@ -659,6 +659,9 @@ zfs_async(void *async_data)
 	case ZFS_IOC_POOL_SCRUB:
 	case ZFS_IOC_POOL_PREFETCH:
 	case ZFS_IOC_DDT_PRUNE:
+#ifdef ZPOOL_CONDENSE_COMMAND
+	case ZFS_IOC_POOL_CONDENSE:
+#endif
 	case ZFS_IOC_NEXTBOOT:
 	case ZFS_IOC_SET_BOOTENV:
 	case ZFS_IOC_SET_FSACL:

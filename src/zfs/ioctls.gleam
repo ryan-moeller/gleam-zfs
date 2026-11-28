@@ -179,6 +179,7 @@ type ZfsIoc {
   ZfsIocPoolScrub
   ZfsIocPoolPrefetch
   ZfsIocDdtPrune
+  ZfsIocPoolCondense
   ZfsIocPlatform
   ZfsIocEventsNext
   ZfsIocEventsClear
@@ -282,6 +283,7 @@ fn zfsioc_index(ioc: ZfsIoc) -> Int {
     ZfsIocPoolScrub -> 87
     ZfsIocPoolPrefetch -> 88
     ZfsIocDdtPrune -> 89
+    ZfsIocPoolCondense -> 90
     ZfsIocPlatform -> 128
     ZfsIocEventsNext -> 129
     ZfsIocEventsClear -> 130
@@ -3437,6 +3439,7 @@ pub type ZpoolWaitActivity {
   ZpoolWaitScrub
   ZpoolWaitTrim
   ZpoolWaitRaidzExpand
+  ZpoolWaitCondense
 }
 
 fn zpool_wait_activity_index(act: ZpoolWaitActivity) -> Int {
@@ -3450,6 +3453,7 @@ fn zpool_wait_activity_index(act: ZpoolWaitActivity) -> Int {
     ZpoolWaitScrub -> 6
     ZpoolWaitTrim -> 7
     ZpoolWaitRaidzExpand -> 8
+    ZpoolWaitCondense -> 9
   }
 }
 
@@ -3688,6 +3692,55 @@ pub fn ddt_prune(
         nvlist([
           nvl.Int32("ddt_prune_unit", zpool_ddt_prune_unit_index(unit)),
           nvl.Uint64("ddt_prune_amount", amount),
+        ]),
+      ),
+      conf: None,
+    ),
+  )
+}
+
+pub type PoolCondenseCommand {
+  PoolCondenseStart
+  PoolCondenseCancel
+}
+
+fn pool_condense_command_string(command: PoolCondenseCommand) -> String {
+  case command {
+    PoolCondenseStart -> "start"
+    PoolCondenseCancel -> "cancel"
+  }
+}
+
+pub type PoolCondenseType {
+  PoolCondenseLogSpacemap
+  /// Only accepted by ZFS_DEBUG kernels.
+  PoolCondenseDebug
+}
+
+fn pool_condense_type_string(condense_type: PoolCondenseType) -> String {
+  case condense_type {
+    PoolCondenseLogSpacemap -> "log_spacemap"
+    PoolCondenseDebug -> "debug"
+  }
+}
+
+pub fn pool_condense(
+  hdl: Handle,
+  name: String,
+  command: PoolCondenseCommand,
+  condense_type: PoolCondenseType,
+) -> Result(Nil, Error) {
+  use name_field <- result.try(zfs_cmd_string_field(ZcName, name))
+  ioctl_unit(
+    hdl,
+    ZfsIocPoolCondense,
+    ZfsCmdReq(
+      zc: build_zfs_cmd([name_field]),
+      history: None,
+      src: Some(
+        nvlist([
+          nvl.String("condense_command", pool_condense_command_string(command)),
+          nvl.String("condense_type", pool_condense_type_string(condense_type)),
         ]),
       ),
       conf: None,
