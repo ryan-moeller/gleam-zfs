@@ -3305,12 +3305,14 @@ pub fn pool_initialize(
   name: String,
   command: PoolInitializeFunc,
   vdevs: NvList,
+  value: Option(Int),
 ) -> Result(Nil, Error) {
   use name_field <- result.try(zfs_cmd_string_field(ZcName, name))
-  let packed_args =
-    nvlist([
-      nvl.Uint64("initialize_command", pool_initialize_func_index(command)),
-      nvl.Nvlist("initialize_vdevs", vdevs),
+  let assert Some(packed_args) =
+    nvlist_opt([
+      Some(nvl.Uint64("initialize_command", pool_initialize_func_index(command))),
+      Some(nvl.Nvlist("initialize_vdevs", vdevs)),
+      option.map(value, nvl.Uint64("initialize_value", _)),
     ])
   let packed_args_size = bit_array.byte_size(packed_args)
   let dst_size = int.max(128 * 1024, packed_args_size * 2)

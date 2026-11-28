@@ -629,6 +629,7 @@ pub fn pool_initialize_test() {
       test_pool_name,
       ioctls.PoolInitializeStart,
       vdev_guids,
+      None,
     )
   assert ioctls.close_handle(hdl)
   common_cleanup(vdevs)
