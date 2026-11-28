@@ -5,6 +5,7 @@ import gleam/option.{type Option, None, Some}
 
 pub type Feature {
   AllocationClasses
+  Anyraid
   AsyncDestroy
   AvzV2
   Blake3
@@ -57,6 +58,7 @@ pub type Feature {
 pub fn from_string(s: String) -> Option(Feature) {
   case s {
     "allocation_classes" -> Some(AllocationClasses)
+    "anyraid" -> Some(Anyraid)
     "async_destroy" -> Some(AsyncDestroy)
     "blake3" -> Some(Blake3)
     "block_cloning" -> Some(BlockCloning)
@@ -131,6 +133,18 @@ pub fn attributes(feat: Feature) -> Attributes {
         description: "Support for separate allocation classes.",
         readonly_compat: True,
         required_for_mos: False,
+        activate_on_enable: False,
+        per_dataset: False,
+        no_upgrade: False,
+        depends: [],
+      )
+    Anyraid ->
+      Attributes(
+        name: "anyraid",
+        guid: "com.klarasystems:anyraid",
+        description: "Support for anyraid VDEV",
+        readonly_compat: False,
+        required_for_mos: True,
         activate_on_enable: False,
         per_dataset: False,
         no_upgrade: False,
@@ -724,6 +738,7 @@ pub fn to_string(feat: Feature) -> String {
 // TODO: make the kernel module report supported features on FreeBSD
 pub const all_features = [
   AllocationClasses,
+  //Anyraid,
   AsyncDestroy,
   AvzV2,
   Blake3,
