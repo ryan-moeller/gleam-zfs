@@ -3577,6 +3577,18 @@ pub fn vdev_set_props(
   )
 }
 
+pub type PoolScrubFlag {
+  PoolScrubThorough
+}
+
+fn scrub_flags_int(flags: List(PoolScrubFlag)) -> Int {
+  list.fold(flags, 0, fn(acc, flag) {
+    int.bitwise_or(acc, case flag {
+      PoolScrubThorough -> 0x1
+    })
+  })
+}
+
 pub fn pool_scrub(
   hdl: Handle,
   name: String,
@@ -3584,8 +3596,13 @@ pub fn pool_scrub(
   scan_command: PoolScrubCmd,
   date_start: Option(Int),
   date_end: Option(Int),
+  scan_flags: List(PoolScrubFlag),
 ) -> Result(Nil, Error) {
   use name_field <- result.try(zfs_cmd_string_field(ZcName, name))
+  let flags_opt = case scrub_flags_int(scan_flags) {
+    0 -> None
+    flags -> Some(flags)
+  }
   ioctl_unit(
     hdl,
     ZfsIocPoolScrub,
@@ -3597,6 +3614,7 @@ pub fn pool_scrub(
         Some(nvl.Uint64("scan_command", scrub_cmd_index(scan_command))),
         option.map(date_start, nvl.Uint64("scan_date_start", _)),
         option.map(date_end, nvl.Uint64("scan_date_end", _)),
+        option.map(flags_opt, nvl.Uint64("scan_flags", _)),
       ]),
       conf: None,
     ),

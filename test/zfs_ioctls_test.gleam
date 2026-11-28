@@ -647,6 +647,7 @@ pub fn pool_scrub_test() {
       ioctls.ScrubNormal,
       None,
       None,
+      [],
     )
   assert ioctls.close_handle(hdl)
   common_cleanup(vdevs)
