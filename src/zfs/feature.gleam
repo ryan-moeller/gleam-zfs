@@ -530,7 +530,7 @@ pub fn attributes(feat: Feature) -> Attributes {
     PhysicalRewrite ->
       Attributes(
         name: "physical_rewrite",
-        guid: "com.Truenas:physical_rewrite",
+        guid: "com.truenas:physical_rewrite",
         description: "Support for preserving logical birth time during rewrite.",
         readonly_compat: True,
         required_for_mos: False,
