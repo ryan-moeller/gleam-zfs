@@ -287,7 +287,7 @@ pub fn attributes(feat: Feature) -> Attributes {
       Attributes(
         name: "dynamic_gang_header",
         guid: "com.klarasystems:dynamic_gang_header",
-        description: "com.klarasystems:dynamic_gang_header",
+        description: "Support for dynamically sized gang headers",
         readonly_compat: False,
         required_for_mos: True,
         activate_on_enable: False,
